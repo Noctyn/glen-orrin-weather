@@ -7,7 +7,7 @@
   --hud-primary: #fce8c0;
   --hud-secondary: rgba(252, 232, 192, 0.88);
   --hud-axis: #f8a47c;
-  --card-size: min(82vmin, 540px);
+  --card-size: min(76vmin, 540px);
   --card-radius: calc(var(--card-size) * 0.068);
 }
 
@@ -41,7 +41,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 28px;
+  gap: calc(var(--card-size) * 0.105 + 14px);
 }
 
 .widget-shell {
