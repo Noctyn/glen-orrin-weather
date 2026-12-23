@@ -1,0 +1,273 @@
+:root {
+  --outer-bg: #f3caa7;
+  --card-dark: #243048;
+  --card-mid-dark: #c45458;
+  --card-mid-light: #f8a47c;
+  --card-light: #fce8c0;
+  --hud-primary: #fce8c0;
+  --hud-secondary: rgba(252, 232, 192, 0.88);
+  --hud-axis: #f8a47c;
+  --card-size: min(82vmin, 540px);
+  --card-radius: calc(var(--card-size) * 0.068);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+}
+
+body {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  background-color: var(--outer-bg);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+}
+
+.widget-shell {
+  position: relative;
+  width: var(--card-size);
+  height: var(--card-size);
+}
+
+/* Bayer-dithered stippled drop shadow behind right & bottom edges */
+.shadow-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--card-size) * 1.12);
+  height: calc(var(--card-size) * 1.12);
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.weather-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  background-color: var(--card-dark);
+  z-index: 1;
+  touch-action: none;
+}
+
+.scene-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Crisp high-DPI text HUD matching reference video */
+.hud-header {
+  position: absolute;
+  top: 6.2%;
+  left: 6.8%;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22em;
+  z-index: 2;
+}
+
+.hud-location {
+  margin: 0;
+  font-size: clamp(16px, calc(var(--card-size) * 0.056), 32px);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.12;
+  color: var(--hud-primary);
+}
+
+.hud-condition {
+  margin: 0;
+  font-size: clamp(12px, calc(var(--card-size) * 0.036), 21px);
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  line-height: 1.2;
+  color: var(--hud-secondary);
+}
+
+/* Floating selected-hour label directly above the pixel thumb icon */
+.hud-time-badge {
+  position: absolute;
+  bottom: 20.6%;
+  left: 0;
+  transform: translateX(-50%);
+  font-size: clamp(12px, calc(var(--card-size) * 0.039), 22px);
+  font-weight: 450;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  color: var(--hud-primary);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Bottom time axis ticks: 12 am, 6 am, Noon, 6 pm */
+.hud-axis {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 3.1%;
+  height: 5%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.hud-axis-label {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+  font-size: clamp(10px, calc(var(--card-size) * 0.030), 17px);
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  color: var(--hud-axis);
+  opacity: 0.92;
+  white-space: nowrap;
+}
+
+/* Native accessible range slider overlaid on the 24-bar timeline zone */
+.scrubber-wrap {
+  position: absolute;
+  left: 5.5%;
+  right: 5.5%;
+  bottom: 7.2%;
+  height: 17.5%;
+  z-index: 4;
+  border-radius: 12px;
+}
+
+/* Visible keyboard focus ring drawn on non-clipped wrapper */
+.scrubber-wrap:has(.hour-slider:focus-visible) {
+  outline: 2px solid var(--hud-primary);
+  outline-offset: 2px;
+}
+
+.hour-slider {
+  appearance: none;
+  -webkit-appearance: none;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: ew-resize;
+  opacity: 0;
+}
+
+.hour-slider:focus-visible {
+  outline: none;
+}
+
+.hour-slider::-webkit-slider-runnable-track {
+  block-size: 100%;
+  background: transparent;
+  border: 0;
+}
+
+.hour-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  inline-size: 28px;
+  block-size: 48px;
+  background: transparent;
+  border: 0;
+}
+
+.hour-slider::-moz-range-track {
+  block-size: 100%;
+  background: transparent;
+  border: 0;
+}
+
+.hour-slider::-moz-range-thumb {
+  inline-size: 28px;
+  block-size: 48px;
+  background: transparent;
+  border: 0;
+}
+
+/* Subtle unobtrusive controls outside the card (WCAG 2.2.2 Pause/Play + Replay Demo) */
+.controls-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 2;
+}
+
+.ctrl-btn {
+  appearance: none;
+  border: 1px solid color-mix(in srgb, var(--card-dark) 22%, transparent);
+  background: color-mix(in srgb, var(--card-light) 34%, transparent);
+  color: var(--card-dark);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.ctrl-btn:hover {
+  background: color-mix(in srgb, var(--card-light) 60%, transparent);
+}
+
+.ctrl-btn:focus-visible {
+  outline: 2px solid var(--card-dark);
+  outline-offset: 2px;
+}
+
+body.is-night-backdrop .ctrl-btn {
+  color: var(--card-light);
+  border-color: color-mix(in srgb, var(--card-light) 26%, transparent);
+  background: color-mix(in srgb, var(--card-light) 12%, transparent);
+}
+
+body.is-night-backdrop .ctrl-btn:hover {
+  background: color-mix(in srgb, var(--card-light) 22%, transparent);
+}
+
+body.is-night-backdrop .ctrl-btn:focus-visible {
+  outline-color: var(--card-light);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

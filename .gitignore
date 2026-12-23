@@ -1,0 +1,11 @@
+# Reference media
+*.mp4
+*.mov
+*.webm
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
