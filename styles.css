@@ -1,14 +1,13 @@
 :root {
-  --outer-bg: #f3caa7;
-  --card-dark: #243048;
-  --card-mid-dark: #c45458;
-  --card-mid-light: #f8a47c;
-  --card-light: #fce8c0;
-  --hud-primary: #fce8c0;
-  --hud-secondary: rgba(252, 232, 192, 0.88);
-  --hud-axis: #f8a47c;
-  --card-size: min(76vmin, 540px);
-  --card-radius: calc(var(--card-size) * 0.068);
+  --pixel-ground: rgb(245 203 169);
+  --pixel-ink-0: rgb(38 48 74);
+  --pixel-ink-1: rgb(197 84 90);
+  --pixel-ink-2: rgb(249 164 124);
+  --pixel-ink-3: rgb(255 234 196);
+  --pixel-sky: rgb(197 84 90);
+  --ctrl-dark: rgb(38 48 74);
+  --ctrl-light: rgb(255 234 196);
+  --card-w: min(74vmin, 483px);
 }
 
 *,
@@ -26,11 +25,8 @@ body {
 }
 
 body {
-  display: grid;
-  place-items: center;
-  min-height: 100dvh;
-  background-color: var(--outer-bg);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
+  background-color: var(--pixel-ground);
+  font-family: 'Hedvig Letters Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', ui-sans-serif, sans-serif;
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
   user-select: none;
@@ -38,137 +34,139 @@ body {
 }
 
 .stage {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: calc(var(--card-size) * 0.105 + 14px);
-}
-
-.widget-shell {
   position: relative;
-  width: var(--card-size);
-  height: var(--card-size);
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 100dvh;
+  background-color: var(--pixel-ground);
+  overflow: hidden;
+  padding: 24px 6.5%;
 }
 
-/* Bayer-dithered stippled drop shadow behind right & bottom edges */
-.shadow-canvas {
+/* Full-viewport cell-aligned ground & dynamic light-cast stippled shadow */
+.ground-canvas {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: calc(var(--card-size) * 1.12);
-  height: calc(var(--card-size) * 1.12);
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
   pointer-events: none;
+  max-width: none;
   z-index: 0;
 }
 
-.weather-card {
+.stage-content {
   position: relative;
-  width: 100%;
-  height: 100%;
-  border-radius: var(--card-radius);
-  overflow: hidden;
-  background-color: var(--card-dark);
   z-index: 1;
-  touch-action: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--card-w) * 0.115 + 14px);
+}
+
+.weather-card {
+  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+  width: var(--card-w);
+  min-width: 224px;
+  aspect-ratio: 276 / 284;
+  border-radius: 5.8% / 5.63%;
+  overflow: hidden;
+  background-color: var(--pixel-ink-0);
+  color: var(--pixel-ink-3);
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.weather-card:active {
+  cursor: grabbing;
 }
 
 .scene-canvas {
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
+  display: block;
+  pointer-events: none;
 }
 
-/* Crisp high-DPI text HUD matching reference video */
+/* Crisp inset hairline keeping card boundary sharp when ground & sky share a tone */
+.card-hairline {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 0.75px color-mix(in srgb, var(--pixel-ink-0) 30%, transparent);
+  z-index: 5;
+}
+
+/* Top-left location & condition with 4-way soft sky halo for legibility */
 .hud-header {
   position: absolute;
-  top: 6.2%;
-  left: 6.8%;
-  pointer-events: none;
+  left: 7.04%;
+  top: 4.83%;
+  max-width: 44%;
   display: flex;
   flex-direction: column;
-  gap: 0.22em;
+  pointer-events: none;
   z-index: 2;
+  text-shadow:
+    0 0 0.18em var(--pixel-sky),
+    0 0 0.18em var(--pixel-sky),
+    0 0 0.18em var(--pixel-sky),
+    0 0 0.18em var(--pixel-sky);
 }
 
 .hud-location {
   margin: 0;
-  font-size: clamp(16px, calc(var(--card-size) * 0.056), 32px);
-  font-weight: 500;
-  letter-spacing: -0.015em;
+  font-size: max(15px, 5.176cqw);
+  font-weight: 400;
+  letter-spacing: -0.012em;
   line-height: 1.12;
-  color: var(--hud-primary);
+  color: var(--pixel-ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .hud-condition {
-  margin: 0;
-  font-size: clamp(12px, calc(var(--card-size) * 0.036), 21px);
+  margin: 0.414cqw 0 0;
+  font-size: max(12px, 3.52cqw);
   font-weight: 400;
-  letter-spacing: 0.005em;
-  line-height: 1.2;
-  color: var(--hud-secondary);
+  line-height: 1.41;
+  color: var(--pixel-ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* Floating selected-hour label directly above the pixel thumb icon */
-.hud-time-badge {
+/* Bottom 24% interactive timeline strip */
+.strip-zone {
   position: absolute;
-  bottom: 20.6%;
-  left: 0;
-  transform: translateX(-50%);
-  font-size: clamp(12px, calc(var(--card-size) * 0.039), 22px);
-  font-weight: 450;
-  letter-spacing: -0.01em;
-  line-height: 1;
-  color: var(--hud-primary);
-  white-space: nowrap;
-  pointer-events: none;
+  inset-inline: 0;
+  bottom: 0;
+  height: 24%;
+  touch-action: none;
   z-index: 3;
 }
 
-/* Bottom time axis ticks: 12 am, 6 am, Noon, 6 pm */
-.hud-axis {
+/* Visible keyboard focus ring drawn only on keyboard interaction (not pointer drag) */
+.strip-zone::after {
+  content: '';
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 3.1%;
-  height: 5%;
+  inset: 4% 1%;
+  border-radius: 8px 8px 22px 22px;
   pointer-events: none;
-  z-index: 2;
 }
 
-.hud-axis-label {
-  position: absolute;
-  bottom: 0;
-  transform: translateX(-50%);
-  font-size: clamp(10px, calc(var(--card-size) * 0.030), 17px);
-  font-weight: 400;
-  letter-spacing: 0.005em;
-  color: var(--hud-axis);
-  opacity: 0.92;
-  white-space: nowrap;
+.strip-zone:not([data-by='hand']):has(.hour-slider:focus-visible)::after {
+  box-shadow: 0 0 0 2px var(--pixel-ink-2);
 }
 
-/* Native accessible range slider overlaid on the 24-bar timeline zone */
-.scrubber-wrap {
-  position: absolute;
-  left: 5.5%;
-  right: 5.5%;
-  bottom: 7.2%;
-  height: 17.5%;
-  z-index: 4;
-  border-radius: 12px;
-}
-
-/* Visible keyboard focus ring drawn on non-clipped wrapper */
-.scrubber-wrap:has(.hour-slider:focus-visible) {
-  outline: 2px solid var(--hud-primary);
-  outline-offset: 2px;
-}
-
+/* Native accessible range slider overlaid on the strip */
 .hour-slider {
+  position: absolute;
+  inset: 0;
   appearance: none;
   -webkit-appearance: none;
   inline-size: 100%;
@@ -177,8 +175,9 @@ body {
   padding: 0;
   border: 0;
   background: transparent;
-  cursor: ew-resize;
+  cursor: inherit;
   opacity: 0;
+  z-index: 4;
 }
 
 .hour-slider:focus-visible {
@@ -213,24 +212,64 @@ body {
   border: 0;
 }
 
-/* Subtle unobtrusive controls outside the card (WCAG 2.2.2 Pause/Play + Replay Demo) */
+/* Floating selected-hour label centered over the pixel thumb */
+.hud-time-badge {
+  position: absolute;
+  left: 0;
+  top: calc(3.727cqw - 0.66em);
+  margin-left: -10cqw;
+  width: 20cqw;
+  text-align: center;
+  font-size: max(13px, 3.727cqw);
+  line-height: 1.33;
+  font-variant-numeric: tabular-nums;
+  color: var(--pixel-ink-3);
+  white-space: nowrap;
+  pointer-events: none;
+  will-change: transform;
+  z-index: 2;
+}
+
+/* Bottom time axis ticks: 12 am, 6 am, Noon, 6 pm */
+.hud-axis {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.hud-axis-label {
+  position: absolute;
+  bottom: calc(3.727cqw - 0.64em);
+  transform: translateX(-50%);
+  font-size: max(11px, 2.899cqw);
+  line-height: 1.28;
+  font-variant-numeric: tabular-nums;
+  color: var(--pixel-ink-2);
+  white-space: nowrap;
+}
+
+.hud-axis-label.is-first {
+  transform: none;
+}
+
+/* Subtle unobtrusive playback controls cleanly below the card & stippled shadow */
 .controls-bar {
   display: flex;
   align-items: center;
   gap: 8px;
-  z-index: 2;
 }
 
 .ctrl-btn {
   appearance: none;
-  border: 1px solid color-mix(in srgb, var(--card-dark) 22%, transparent);
-  background: color-mix(in srgb, var(--card-light) 34%, transparent);
-  color: var(--card-dark);
+  border: 1px solid color-mix(in srgb, var(--ctrl-dark) 22%, transparent);
+  background: color-mix(in srgb, var(--ctrl-light) 34%, transparent);
+  color: var(--ctrl-dark);
   font-family: inherit;
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.01em;
-  padding: 6px 12px;
+  padding: 6px 13px;
   border-radius: 999px;
   cursor: pointer;
   backdrop-filter: blur(6px);
@@ -238,26 +277,26 @@ body {
 }
 
 .ctrl-btn:hover {
-  background: color-mix(in srgb, var(--card-light) 60%, transparent);
+  background: color-mix(in srgb, var(--ctrl-light) 60%, transparent);
 }
 
 .ctrl-btn:focus-visible {
-  outline: 2px solid var(--card-dark);
+  outline: 2px solid var(--ctrl-dark);
   outline-offset: 2px;
 }
 
 body.is-night-backdrop .ctrl-btn {
-  color: var(--card-light);
-  border-color: color-mix(in srgb, var(--card-light) 26%, transparent);
-  background: color-mix(in srgb, var(--card-light) 12%, transparent);
+  color: var(--ctrl-light);
+  border-color: color-mix(in srgb, var(--ctrl-light) 26%, transparent);
+  background: color-mix(in srgb, var(--ctrl-light) 12%, transparent);
 }
 
 body.is-night-backdrop .ctrl-btn:hover {
-  background: color-mix(in srgb, var(--card-light) 22%, transparent);
+  background: color-mix(in srgb, var(--ctrl-light) 22%, transparent);
 }
 
 body.is-night-backdrop .ctrl-btn:focus-visible {
-  outline-color: var(--card-light);
+  outline-color: var(--ctrl-light);
 }
 
 .sr-only {
